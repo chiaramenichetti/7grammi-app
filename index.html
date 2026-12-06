@@ -31,7 +31,8 @@
     }
 
     * { box-sizing: border-box; }
-@keyframes loginFadeUp {
+
+    @keyframes loginFadeUp {
       from {
         opacity: 0;
         transform: translateY(10px);
@@ -41,31 +42,18 @@
         transform: translateY(0);
       }
     }
-    @keyframes frameLightSweep {
-      0%, 100% {
-        box-shadow:
-          0 16px 38px rgba(0, 0, 0, 0.6),
-          inset 0 1px 0 rgba(255, 244, 214, 0.16),
-          0 0 10px rgba(216, 189, 134, 0.18);
-      }
-      50% {
-        box-shadow:
-          0 16px 38px rgba(0, 0, 0, 0.6),
-          inset 0 1px 0 rgba(255, 244, 214, 0.35),
-          0 0 18px rgba(231, 203, 142, 0.36);
-      }
-    }
 
-    @keyframes topBeamSlide {
+    @keyframes stageTopBeamSlide {
       0%, 100% {
-        transform: translateX(-35%);
+        transform: translateX(-30%);
         opacity: 0.45;
       }
       50% {
-        transform: translateX(35%);
+        transform: translateX(30%);
         opacity: 0.95;
       }
     }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg-cream);
@@ -87,7 +75,7 @@
     .muted { color: var(--muted); font-size: 13px; }
     .line { border-top: 1px solid var(--border); margin: 16px 0; }
 
-/* SCHERMATA LOGIN STILE MOCKUP CON CORNICE ORO */
+    /* SCHERMATA LOGIN STILE MOCKUP CON CORNICE ORO */
     .loginStage {
       position: relative;
       overflow: hidden;
@@ -106,6 +94,27 @@
       align-items: center;
       justify-content: flex-start;
       gap: 18px;
+    }
+
+    .loginStage::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(231, 203, 142, 0.25) 25%,
+        #fff5d6 50%,
+        rgba(231, 203, 142, 0.25) 75%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+      animation: stageTopBeamSlide 4.5s ease-in-out infinite;
     }
 
     .branchRight {
@@ -175,36 +184,99 @@
       margin-top: 26px;
       padding: 20px 18px 22px;
       border-radius: 16px;
-      background: rgba(24, 18, 12, 0.56);
-      border: 1px solid rgba(231, 203, 142, 0.52);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 244, 214, 0.16);
-      -webkit-backdrop-filter: blur(12px) saturate(130%);
-      backdrop-filter: blur(12px) saturate(130%);
-      animation:
-        loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both,
-        frameLightSweep 4.2s ease-in-out 0.4s infinite;
+      background: rgba(16, 12, 8, 0.88);
+      border: 1px solid rgba(216, 189, 134, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      animation: loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
     }
 
-    .loginBox::before {
-      content: "";
-      position: absolute;
-      top: -1px;
-      left: 14%;
-      right: 14%;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(231, 203, 142, 0.25) 25%,
-        #fff5d6 50%,
-        rgba(231, 203, 142, 0.25) 75%,
-        transparent 100%
-      );
-      pointer-events: none;
-      animation: topBeamSlide 4.2s ease-in-out infinite;
+    .loginBox label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #f4ead5;
+      font-size: 13px;
+      font-weight: 600;
     }
-    
+
+    .loginBox label:first-of-type {
+      margin-top: 0;
+    }
+
+    .loginBox select,
+    .loginBox input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(216, 189, 134, 0.52);
+      background: #14110d;
+      color: #f7efe0;
+      font-size: 15px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .loginBox select:focus,
+    .loginBox input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(216, 189, 134, 0.2);
+    }
+
+    .pinFieldWrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pinIcon {
+      position: absolute;
+      left: 11px;
+      width: 16px;
+      height: 16px;
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .pinFieldWrap input {
+      padding-left: 34px;
+    }
+
+    .loginBox .enterBtn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: 1px solid #f0dca9;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #e7cb8e 0%, #c49e58 100%);
+      color: #161009;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 18px rgba(196, 158, 88, 0.22);
+    }
+
+    .loginBox .enterBtn:active {
+      transform: scale(0.985);
+      filter: brightness(0.98);
+    }
+
+    .loginBox .enterBtn:hover {
+      filter: brightness(1.05);
+    }
+
+    .loginBox .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(253, 246, 231, 0.95);
+      color: var(--espresso);
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
     /* TOP HEADER FISSO CREMA & MARRONE SCURO */
     .appTopBar {
       position: sticky;
@@ -519,7 +591,7 @@
       text-align: center;
     }
 
-   @media (max-width: 720px) {
+    @media (max-width: 720px) {
       .loginStage {
         padding: 16px 14px 40px;
         gap: 12px;
@@ -550,6 +622,7 @@
         letter-spacing: 2.2px;
       }
     }
+
     @media (max-width: 520px) {
       body { padding: 10px 10px 92px; }
       .card { padding: 15px; }
