@@ -43,14 +43,21 @@
       }
     }
 
-    @keyframes stageTopBeamSlide {
-      0%, 100% {
-        transform: translateX(-30%);
-        opacity: 0.45;
+    @keyframes stageBorderLoop {
+      0% {
+        background-position: 0% 0%;
+      }
+      25% {
+        background-position: 100% 0%;
       }
       50% {
-        transform: translateX(30%);
-        opacity: 0.95;
+        background-position: 100% 100%;
+      }
+      75% {
+        background-position: 0% 100%;
+      }
+      100% {
+        background-position: 0% 0%;
       }
     }
 
@@ -99,22 +106,29 @@
     .loginStage::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      border-radius: 999px;
+      inset: 0;
+      border-radius: 16px;
+      padding: 2px;
       background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(231, 203, 142, 0.25) 25%,
+        120deg,
+        rgba(216, 189, 134, 0.22) 0%,
+        rgba(231, 203, 142, 0.45) 35%,
         #fff5d6 50%,
-        rgba(231, 203, 142, 0.25) 75%,
-        transparent 100%
+        rgba(231, 203, 142, 0.45) 65%,
+        rgba(216, 189, 134, 0.22) 100%
       );
+      background-size: 300% 300%;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
       pointer-events: none;
       z-index: 3;
-      animation: stageTopBeamSlide 4.5s ease-in-out infinite;
+      animation: stageBorderLoop 6.5s linear infinite;
     }
 
     .branchRight {
@@ -184,10 +198,10 @@
       margin-top: 26px;
       padding: 20px 18px 22px;
       border-radius: 16px;
-      background: rgba(16, 12, 8, 0.88);
+      background: rgba(16, 12, 8, 0.72);
       border: 1px solid rgba(216, 189, 134, 0.55);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(2px);
       animation: loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
     }
 
