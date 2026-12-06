@@ -532,6 +532,113 @@
       font-weight: 600;
     }
 
+    .pvSwitchBar {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .pvSwitchBtn {
+      flex: 1 1 120px;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d5c5ac;
+      background: var(--surface-soft);
+      color: var(--espresso);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pvSwitchBtn.active {
+      background: var(--espresso);
+      color: #fdf8ee;
+      border-color: var(--espresso);
+    }
+
+    .orderGroupCard {
+      border: 1px solid var(--border);
+      background: #fffdf9;
+      border-radius: 13px;
+      margin: 10px 0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(59, 30, 14, 0.04);
+    }
+
+    .orderGroupHeader {
+      width: 100%;
+      margin: 0;
+      padding: 14px 15px;
+      background: #fdf7ec;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .orderGroupCard.open .orderGroupHeader {
+      border-bottom-color: var(--border);
+      background: #f8eedc;
+    }
+
+    .orderGroupTitleWrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .orderGroupTitle {
+      color: var(--espresso);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .orderGroupMeta {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .orderGroupRight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .orderGroupBadge {
+      background: var(--espresso-mid);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .orderGroupChevron {
+      font-size: 14px;
+      color: var(--espresso);
+      transition: transform 0.18s ease;
+    }
+
+    .orderGroupCard.open .orderGroupChevron {
+      transform: rotate(180deg);
+    }
+
+    .orderGroupBody {
+      padding: 10px 12px 12px;
+      background: var(--surface);
+    }
+
     .extraBox {
       background: #fdf7ec;
       border: 1px solid #e5c693;
@@ -921,6 +1028,11 @@
   <section class="card hidden" id="viewMagOrdini">
     <h3>Ordini da preparare</h3>
     <p id="salutoMag" class="muted"></p>
+    <div class="pvSwitchBar" id="pvSwitchBar" role="tablist" aria-label="Filtra punto vendita">
+      <button type="button" class="pvSwitchBtn active" data-pv="TUTTI" onclick="impostaFiltroPvMag('TUTTI')">Tutti</button>
+      <button type="button" class="pvSwitchBtn" data-pv="Forlì" onclick="impostaFiltroPvMag('Forlì')">Forlì</button>
+      <button type="button" class="pvSwitchBtn" data-pv="Forlimpopoli" onclick="impostaFiltroPvMag('Forlimpopoli')">Forlimpopoli</button>
+    </div>
     <div id="infoRiferimentoMag" class="magHeaderBanner hidden"></div>
     <div id="listaOrdini">Caricamento...</div>
     <button type="button" id="salva" class="success hidden" onclick="salva()">
@@ -1014,6 +1126,8 @@
     let sessionToken = null;
     let carrello = [];
     let ordini = [];
+    let filtroPvMag = "TUTTI";
+    const ordiniEspansi = new Set();
     let autoEsciTimer = null;
 
     const $ = id => document.getElementById(id);
@@ -1654,22 +1768,223 @@
       };
     }
 
-    function aggiornaIntestazioneMagazzino(arr) {
+    function normalizzaPv(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s.includes("forlimpopoli")) return "Forlimpopoli";
+      if (s.includes("forl")) return "Forlì";
+      return String(val || "").trim();
+    }
+
+    function impostaFiltroPvMag(pv) {
+      filtroPvMag = pv || "TUTTI";
+      document.querySelectorAll(".pvSwitchBtn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.pv === filtroPvMag);
+      });
+      renderListaOrdiniMagazzino();
+    }
+
+    function chiaveGruppoOrdine(r, idx) {
+      const idOrd = String(r.idOrdine || r.ID_Ordine || "").trim();
+      const pv = normalizzaPv(r.puntoVendita) || "Senza PV";
+      const chi = String(r.ordinatoDa || "").trim() || "Commessa";
+      if (idOrd) return idOrd + "__" + pv + "__" + chi;
+      return pv + "__" + chi + "__" + idx;
+    }
+
+    function aggiornaIntestazioneMagazzino(arrFiltrato) {
       const box = $("infoRiferimentoMag");
-      if (!Array.isArray(arr) || !arr.length) {
+      if (!Array.isArray(arrFiltrato) || !arrFiltrato.length) {
         box.classList.add("hidden");
         box.textContent = "";
         return;
       }
 
-      const coppie = [...new Set(arr.map(r => {
-        const pv = (r.puntoVendita || "").trim();
+      const coppie = [...new Set(arrFiltrato.map(r => {
+        const pv = normalizzaPv(r.puntoVendita);
         const chi = (r.ordinatoDa || "").trim();
         return [pv, chi].filter(Boolean).join(" · ");
       }).filter(Boolean))];
 
-      box.textContent = "Ordini in attesa da: " + coppie.join(" | ");
+      const prefisso = filtroPvMag === "TUTTI"
+        ? "Ordini in attesa: "
+        : "Ordini in attesa (" + filtroPvMag + "): ";
+      box.textContent = prefisso + coppie.join(" | ");
       box.classList.remove("hidden");
+    }
+
+    function creaRigaProdottoOrdine(r, idx) {
+      const d = document.createElement("div");
+      d.className = "product";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.id = "seleziona" + idx;
+      check.checked = Boolean(r._selezionata);
+      check.style.width = "22px";
+      check.style.height = "22px";
+      if (check.checked) d.classList.add("is-checked");
+      check.addEventListener("change", () => {
+        r._selezionata = check.checked;
+        d.classList.toggle("is-checked", check.checked);
+      });
+      d.appendChild(check);
+
+      if (r.foto) {
+        const im = document.createElement("img");
+        im.src = r.foto;
+        im.alt = "";
+        im.onerror = () => im.style.display = "none";
+        d.appendChild(im);
+      }
+
+      const g = document.createElement("div");
+      g.className = "grow";
+
+      const descProd = formattaProdottoMagazzino(r);
+      const b = document.createElement("b");
+      b.textContent = descProd.titolo;
+      g.appendChild(b);
+
+      const info = document.createElement("div");
+      info.className = "muted";
+      const partiInfo = ["Richiesti: " + r.qtaRichiesta];
+      if (r.note) partiInfo.push("Note: " + r.note);
+      info.textContent = partiInfo.join(" · ");
+      g.appendChild(info);
+
+      const label = document.createElement("label");
+      label.textContent = "Quantità caricata";
+      label.style.margin = "4px 0";
+
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0";
+      inp.max = "10000";
+      inp.step = "1";
+      inp.value = (r._qtaCaricata !== undefined) ? r._qtaCaricata : r.qtaRichiesta;
+      inp.id = "caricata" + idx;
+      inp.addEventListener("input", () => {
+        r._qtaCaricata = inp.value;
+      });
+
+      const qbox = document.createElement("div");
+      qbox.style.width = "105px";
+      qbox.appendChild(label);
+      qbox.appendChild(inp);
+
+      d.appendChild(g);
+      d.appendChild(qbox);
+      return d;
+    }
+
+    function renderListaOrdiniMagazzino() {
+      const contenitore = $("listaOrdini");
+      contenitore.innerHTML = "";
+
+      const righeConIndice = ordini
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) => filtroPvMag === "TUTTI" || normalizzaPv(r.puntoVendita) === filtroPvMag);
+
+      if (!righeConIndice.length) {
+        aggiornaIntestazioneMagazzino([]);
+        contenitore.textContent = filtroPvMag === "TUTTI"
+          ? "Non ci sono ordini in attesa."
+          : "Non ci sono ordini in attesa per " + filtroPvMag + ".";
+        $("salva").classList.add("hidden");
+        return;
+      }
+
+      aggiornaIntestazioneMagazzino(righeConIndice.map(x => x.r));
+
+      const gruppiMap = new Map();
+      righeConIndice.forEach(({ r, idx }) => {
+        const chiave = chiaveGruppoOrdine(r, idx);
+        if (!gruppiMap.has(chiave)) {
+          const pv = normalizzaPv(r.puntoVendita) || "Punto vendita";
+          const chi = String(r.ordinatoDa || "").trim() || "Ordine";
+          const dataOra = String(r.dataOra || r.Data_Ora_Richiesta || "").trim();
+          gruppiMap.set(chiave, {
+            chiave,
+            pv,
+            chi,
+            dataOra,
+            items: []
+          });
+        }
+        gruppiMap.get(chiave).items.push({ r, idx });
+      });
+
+      gruppiMap.forEach(gruppo => {
+        const isOpen = ordiniEspansi.has(gruppo.chiave);
+        const card = document.createElement("div");
+        card.className = "orderGroupCard" + (isOpen ? " open" : "");
+
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "orderGroupHeader";
+        headerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+        const leftWrap = document.createElement("div");
+        leftWrap.className = "orderGroupTitleWrap";
+
+        const titleEl = document.createElement("span");
+        titleEl.className = "orderGroupTitle";
+        titleEl.textContent = "Ordine " + gruppo.pv + " · " + gruppo.chi;
+        leftWrap.appendChild(titleEl);
+
+        const metaParts = [gruppo.items.length + (gruppo.items.length === 1 ? " voce" : " voci")];
+        if (gruppo.dataOra) metaParts.push(gruppo.dataOra);
+        const metaEl = document.createElement("span");
+        metaEl.className = "orderGroupMeta";
+        metaEl.textContent = metaParts.join(" · ");
+        leftWrap.appendChild(metaEl);
+
+        const rightWrap = document.createElement("div");
+        rightWrap.className = "orderGroupRight";
+
+        const badge = document.createElement("span");
+        badge.className = "orderGroupBadge";
+        badge.textContent = isOpen ? "Aperto" : "Apri lista";
+        rightWrap.appendChild(badge);
+
+        const chevron = document.createElement("span");
+        chevron.className = "orderGroupChevron";
+        chevron.textContent = "▾";
+        rightWrap.appendChild(chevron);
+
+        headerBtn.appendChild(leftWrap);
+        headerBtn.appendChild(rightWrap);
+
+        const body = document.createElement("div");
+        body.className = "orderGroupBody" + (isOpen ? "" : " hidden");
+
+        gruppo.items.forEach(({ r, idx }) => {
+          body.appendChild(creaRigaProdottoOrdine(r, idx));
+        });
+
+        headerBtn.onclick = () => {
+          const oraAperto = !body.classList.contains("hidden");
+          if (oraAperto) {
+            ordiniEspansi.delete(gruppo.chiave);
+            body.classList.add("hidden");
+            card.classList.remove("open");
+            headerBtn.setAttribute("aria-expanded", "false");
+            badge.textContent = "Apri lista";
+          } else {
+            ordiniEspansi.add(gruppo.chiave);
+            body.classList.remove("hidden");
+            card.classList.add("open");
+            headerBtn.setAttribute("aria-expanded", "true");
+            badge.textContent = "Aperto";
+          }
+        };
+
+        card.appendChild(headerBtn);
+        card.appendChild(body);
+        contenitore.appendChild(card);
+      });
+
+      $("salva").classList.remove("hidden");
     }
 
     async function caricaOrdini() {
@@ -1679,77 +1994,8 @@
 
       try {
         const arr = await api("getOrdiniInAttesa", { token: sessionToken });
-        ordini = arr;
-        $("listaOrdini").innerHTML = "";
-
-        if (!arr.length) {
-          $("listaOrdini").textContent = "Non ci sono ordini in attesa.";
-          return;
-        }
-
-        aggiornaIntestazioneMagazzino(arr);
-
-        arr.forEach((r, i) => {
-          const d = document.createElement("div");
-          d.className = "product";
-
-          const check = document.createElement("input");
-          check.type = "checkbox";
-          check.id = "seleziona" + i;
-          check.checked = false;
-          check.style.width = "22px";
-          check.style.height = "22px";
-          check.addEventListener("change", () => {
-            d.classList.toggle("is-checked", check.checked);
-          });
-          d.appendChild(check);
-
-          if (r.foto) {
-            const im = document.createElement("img");
-            im.src = r.foto;
-            im.alt = "";
-            im.onerror = () => im.style.display = "none";
-            d.appendChild(im);
-          }
-
-          const g = document.createElement("div");
-          g.className = "grow";
-
-          const descProd = formattaProdottoMagazzino(r);
-          const b = document.createElement("b");
-          b.textContent = descProd.titolo;
-          g.appendChild(b);
-
-          const info = document.createElement("div");
-          info.className = "muted";
-          const partiInfo = ["Richiesti: " + r.qtaRichiesta];
-          if (r.note) partiInfo.push("Note: " + r.note);
-          info.textContent = partiInfo.join(" · ");
-          g.appendChild(info);
-
-          const label = document.createElement("label");
-          label.textContent = "Quantità caricata";
-          label.style.margin = "4px 0";
-
-          const inp = document.createElement("input");
-          inp.type = "number";
-          inp.min = "0";
-          inp.max = "10000";
-          inp.step = "1";
-          inp.value = r.qtaRichiesta;
-          inp.id = "caricata" + i;
-
-          const qbox = document.createElement("div");
-          qbox.style.width = "105px";
-          qbox.appendChild(label);
-          qbox.appendChild(inp);
-
-          d.appendChild(g);
-          d.appendChild(qbox);
-          $("listaOrdini").appendChild(d);
-        });
-
-        $("salva").classList.remove("hidden");
+        ordini = Array.isArray(arr) ? arr : [];
+        renderListaOrdiniMagazzino();
       } catch (e) {
         $("listaOrdini").textContent = e.message || String(e);
       }
