@@ -83,6 +83,59 @@
     .line { border-top: 1px solid var(--border); margin: 16px 0; }
 
     /* SCHERMATA LOGIN STILE MOCKUP CON CORNICE ORO */
+    .leafPatternCopy {
+      position: absolute;
+      object-fit: contain;
+      pointer-events: none;
+      mix-blend-mode: lighten;
+      z-index: 1;
+    }
+
+    .leafPatternA {
+      top: 6%;
+      left: -48px;
+      width: min(310px, 44vw);
+      max-height: 55vh;
+      opacity: 0.24;
+      transform: rotate(28deg);
+    }
+
+    .leafPatternB {
+      top: 42%;
+      left: 16%;
+      width: min(175px, 26vw);
+      max-height: 36vh;
+      opacity: 0.17;
+      transform: rotate(-52deg) scaleX(-1);
+    }
+
+    .leafPatternC {
+      top: 10%;
+      right: 14%;
+      width: min(185px, 28vw);
+      max-height: 38vh;
+      opacity: 0.19;
+      transform: rotate(74deg);
+    }
+
+    .leafPatternD {
+      bottom: 8%;
+      right: 22%;
+      width: min(230px, 34vw);
+      max-height: 44vh;
+      opacity: 0.21;
+      transform: rotate(-18deg) scaleX(-1);
+    }
+
+    .leafPatternE {
+      top: 56%;
+      right: -36px;
+      width: min(160px, 24vw);
+      max-height: 32vh;
+      opacity: 0.18;
+      transform: rotate(112deg);
+    }
+
     .loginStage {
       position: relative;
       overflow: hidden;
@@ -207,7 +260,7 @@
 
     .loginBox label {
       display: block;
-      margin: 12px 0 6px;
+      margin: 16px 0 7px;
       color: #f4ead5;
       font-size: 13px;
       font-weight: 600;
@@ -621,9 +674,12 @@
         letter-spacing: 2.2px;
       }
       .loginBox {
-        margin-top: 34px;
-        max-width: 280px;
-        padding: 16px 14px 18px;
+        margin-top: 32px;
+        max-width: 304px;
+        padding: 19px 17px 21px;
+      }
+      .loginBox label {
+        margin: 16px 0 7px;
       }
       .branchRight {
         top: 26%;
@@ -641,6 +697,36 @@
         height: 225px;
         opacity: 0.54;
       }
+      .leafPatternA {
+        top: 12%;
+        left: -46px;
+        width: 185px;
+        opacity: 0.22;
+      }
+      .leafPatternB {
+        top: 52%;
+        left: 6%;
+        width: 125px;
+        opacity: 0.16;
+      }
+      .leafPatternC {
+        top: 8%;
+        right: -18px;
+        width: 135px;
+        opacity: 0.18;
+      }
+      .leafPatternD {
+        bottom: 24%;
+        right: 12%;
+        width: 150px;
+        opacity: 0.19;
+      }
+      .leafPatternE {
+        top: 62%;
+        right: -34px;
+        width: 115px;
+        opacity: 0.16;
+      }
     }
 
     @media (max-width: 520px) {
@@ -657,6 +743,11 @@
   <div class="loginStage" id="login">
     <img id="branchLeft" alt="" class="branchLeftAccent">
     <img id="branchRight" alt="" class="branchRight">
+    <img class="leafPatternCopy leafPatternA" alt="" aria-hidden="true">
+    <img class="leafPatternCopy leafPatternB" alt="" aria-hidden="true">
+    <img class="leafPatternCopy leafPatternC" alt="" aria-hidden="true">
+    <img class="leafPatternCopy leafPatternD" alt="" aria-hidden="true">
+    <img class="leafPatternCopy leafPatternE" alt="" aria-hidden="true">
 
     <div class="loginHeaderBlock">
       <img id="loginLogo" alt="7GRAMMI">
@@ -922,6 +1013,12 @@
       impostaImmagine($("topLogo"), ASSET_LOGO);
       impostaImmagine($("branchRight"), ASSET_RAMO_DESTRA);
       impostaImmagine($("branchLeft"), ASSET_RAMO_SINISTRA);
+      document.querySelectorAll(".leafPatternA, .leafPatternC, .leafPatternE").forEach(el => {
+        impostaImmagine(el, ASSET_RAMO_DESTRA);
+      });
+      document.querySelectorAll(".leafPatternB, .leafPatternD").forEach(el => {
+        impostaImmagine(el, ASSET_RAMO_SINISTRA);
+      });
     }
 
     async function api(action, params = {}) {
