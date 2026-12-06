@@ -180,10 +180,12 @@
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 244, 214, 0.16);
       -webkit-backdrop-filter: blur(12px) saturate(130%);
       backdrop-filter: blur(12px) saturate(130%);
-      animation: loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both,
+      animation:
+        loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both,
         frameLightSweep 4.2s ease-in-out 0.4s infinite;
     }
-.loginBox::before {
+
+    .loginBox::before {
       content: "";
       position: absolute;
       top: -1px;
