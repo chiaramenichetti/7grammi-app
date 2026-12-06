@@ -472,6 +472,7 @@
       left: 0;
       right: 0;
       bottom: 0;
+      width: 100%;
       z-index: 60;
       background: var(--espresso);
       border-top: 1px solid rgba(216, 189, 134, 0.35);
@@ -480,6 +481,8 @@
       align-items: stretch;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     .bottomNav.visible {
