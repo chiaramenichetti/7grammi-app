@@ -41,6 +41,31 @@
         transform: translateY(0);
       }
     }
+    @keyframes frameLightSweep {
+      0%, 100% {
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 244, 214, 0.16),
+          0 0 10px rgba(216, 189, 134, 0.18);
+      }
+      50% {
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 244, 214, 0.35),
+          0 0 18px rgba(231, 203, 142, 0.36);
+      }
+    }
+
+    @keyframes topBeamSlide {
+      0%, 100% {
+        transform: translateX(-35%);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translateX(35%);
+        opacity: 0.95;
+      }
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg-cream);
@@ -62,7 +87,7 @@
     .muted { color: var(--muted); font-size: 13px; }
     .line { border-top: 1px solid var(--border); margin: 16px 0; }
 
-    /* SCHERMATA LOGIN STILE MOCKUP CON CORNICE ORO */
+/* SCHERMATA LOGIN STILE MOCKUP CON CORNICE ORO */
     .loginStage {
       position: relative;
       overflow: hidden;
@@ -85,13 +110,13 @@
 
     .branchRight {
       position: absolute;
-      top: 26%;
-      bottom: -18px;
-      right: -28px;
-      width: min(350px, 46vw);
-      max-height: 76vh;
+      top: 18%;
+      bottom: -24px;
+      right: -36px;
+      width: min(460px, 58vw);
+      max-height: 86vh;
       object-fit: contain;
-      opacity: 0.72;
+      opacity: 0.85;
       pointer-events: none;
       mix-blend-mode: lighten;
       z-index: 1;
@@ -99,12 +124,12 @@
 
     .branchLeftAccent {
       position: absolute;
-      bottom: -26px;
-      left: -26px;
-      width: min(260px, 40vw);
-      height: min(260px, 40vw);
+      bottom: -36px;
+      left: -34px;
+      width: min(360px, 54vw);
+      height: min(360px, 54vw);
       object-fit: contain;
-      opacity: 0.34;
+      opacity: 0.55;
       transform: rotate(135deg);
       pointer-events: none;
       mix-blend-mode: lighten;
@@ -115,7 +140,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       text-align: center;
       margin-top: 6px;
       margin-bottom: 4px;
@@ -123,7 +148,7 @@
     }
 
     .loginHeaderBlock img {
-      max-width: 280px;
+      max-width: 330px;
       width: 100%;
       height: auto;
       display: inline-block;
@@ -150,97 +175,12 @@
       margin-top: 26px;
       padding: 20px 18px 22px;
       border-radius: 16px;
-      background: rgba(16, 12, 8, 0.88);
-      border: 1px solid rgba(216, 189, 134, 0.55);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(24, 18, 12, 0.56);
+      border: 1px solid rgba(231, 203, 142, 0.52);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 244, 214, 0.16);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      backdrop-filter: blur(12px) saturate(130%);
       animation: loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
-    }
-
-    .loginBox label {
-      display: block;
-      margin: 12px 0 6px;
-      color: #f4ead5;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .loginBox label:first-of-type {
-      margin-top: 0;
-    }
-
-    .loginBox select,
-    .loginBox input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(216, 189, 134, 0.52);
-      background: #14110d;
-      color: #f7efe0;
-      font-size: 15px;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-    }
-
-    .loginBox select:focus,
-    .loginBox input:focus {
-      outline: none;
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 0 2px rgba(216, 189, 134, 0.2);
-    }
-
-    .pinFieldWrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .pinIcon {
-      position: absolute;
-      left: 11px;
-      width: 16px;
-      height: 16px;
-      color: var(--gold);
-      pointer-events: none;
-    }
-
-    .pinFieldWrap input {
-      padding-left: 34px;
-    }
-
-    .loginBox .enterBtn {
-      width: 100%;
-      margin-top: 18px;
-      padding: 13px 16px;
-      border: 1px solid #f0dca9;
-      border-radius: 9px;
-      background: linear-gradient(180deg, #e7cb8e 0%, #c49e58 100%);
-      color: #161009;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 6px 18px rgba(196, 158, 88, 0.22);
-    }
-    
-    .loginBox .enterBtn:active {
-      transform: scale(0.985);
-      filter: brightness(0.98);
-    }
-
-    .loginBox .enterBtn:hover {
-      filter: brightness(1.05);
-    }
-
-    .loginBox .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(253, 246, 231, 0.95);
-      color: var(--espresso);
-      font-size: 13px;
-      white-space: pre-wrap;
     }
 
     /* TOP HEADER FISSO CREMA & MARRONE SCURO */
@@ -557,38 +497,37 @@
       text-align: center;
     }
 
-    @media (max-width: 720px) {
+   @media (max-width: 720px) {
       .loginStage {
         padding: 16px 14px 40px;
         gap: 12px;
       }
       .loginHeaderBlock img {
-        max-width: 225px;
+        max-width: 265px;
       }
       .loginBox {
         margin-top: 38px;
       }
       .branchRight {
         top: auto;
-        bottom: -14px;
-        right: -34px;
-        width: 185px;
-        max-height: 44vh;
-        opacity: 0.42;
+        bottom: -24px;
+        right: -46px;
+        width: 265px;
+        max-height: 58vh;
+        opacity: 0.72;
       }
       .branchLeftAccent {
-        bottom: -20px;
-        left: -24px;
-        width: 165px;
-        height: 165px;
-        opacity: 0.36;
+        bottom: -28px;
+        left: -34px;
+        width: 230px;
+        height: 230px;
+        opacity: 0.54;
       }
       .loginDividerBanner {
         font-size: 9.5px;
         letter-spacing: 2.2px;
       }
     }
-
     @media (max-width: 520px) {
       body { padding: 10px 10px 92px; }
       .card { padding: 15px; }
