@@ -215,9 +215,8 @@
     .loginFooterDate {
       position: relative;
       z-index: 2;
-      margin-top: auto;
-      padding-top: 28px;
-      padding-bottom: 6px;
+      margin-top: 28px;
+      padding: 0 28px 6px;
       color: var(--gold);
       font-size: 10.5px;
       font-weight: 600;
@@ -240,7 +239,7 @@
     }
 
     .loginHeaderBlock img {
-      max-width: 330px;
+      max-width: 370px;
       width: 100%;
       height: auto;
       display: inline-block;
@@ -249,8 +248,9 @@
 
     .loginDividerBanner {
       margin: 14px auto 0;
-      padding: 6px 12px;
-      max-width: 340px;
+      padding: 6px 10px;
+      max-width: 370px;
+      width: 100%;
       border-top: 1px solid rgba(216, 189, 134, 0.55);
       border-bottom: 1px solid rgba(216, 189, 134, 0.55);
       color: var(--gold);
@@ -264,7 +264,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 370px;
+      max-width: 330px;
       margin-top: 56px;
       padding: 20px 18px 22px;
       border-radius: 16px;
@@ -692,23 +692,27 @@
         margin-top: 18px;
       }
       .loginHeaderBlock img {
-        max-width: 296px;
+        max-width: 304px;
         margin-top: 6px;
       }
       .loginDividerBanner {
         margin-top: 13px;
+        max-width: 296px;
+        padding: 6px 8px;
         font-size: 9.5px;
-        letter-spacing: 2.2px;
+        letter-spacing: 2px;
       }
       .loginBox {
         margin-top: 58px;
-        max-width: 304px;
-        padding: 20px 17px 22px;
+        max-width: 296px;
+        padding: 20px 16px 22px;
       }
       .loginFooterDate {
         font-size: 9.5px;
         letter-spacing: 2.2px;
-        padding-top: 24px;
+        margin-top: 26px;
+        padding: 0 38px 6px 22px;
+        transform: translateY(-20px);
       }
       .loginBox #modeBox,
       .loginBox #pinBox {
@@ -1062,7 +1066,6 @@
       if (!el) return;
       const oggi = new Date();
       el.textContent = oggi.toLocaleDateString("it-IT", {
-        weekday: "long",
         day: "2-digit",
         month: "long",
         year: "numeric"
