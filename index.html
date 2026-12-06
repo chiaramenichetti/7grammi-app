@@ -1486,10 +1486,13 @@
         note: $("note").value.trim()
       });
 
+      $("categoria").value = "";
+      filtra();
       $("qta").value = 1;
       $("note").value = "";
       salvaBozzaCarrello();
       renderCarrello();
+      mess("ordineMsg", "Aggiunto al carrello: " + unisciSenzaRipetizioni([p.marchio, p.nome, p.formato]) + " (" + q + " pz).");
     }
 
     function aggiungiExtra() {
@@ -2133,7 +2136,7 @@
       }
 
       const tokenDaChiudere = sessionToken;
-      cancellaBozzaCarrello(utente);
+      salvaBozzaCarrello();
       sessionToken = null;
       utente = null;
       ruolo = null;
