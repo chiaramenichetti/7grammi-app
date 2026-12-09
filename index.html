@@ -2124,6 +2124,186 @@
       return d;
     }
 
+    const ORDINE_CORSIA_REGOLE = [
+      // 1. 7 grammi 100 pz FAP / Espresso Point
+      { step: 1, sub: 1, terms: ["7 grammi", "100", "classico", "fap", "espresso point"] },
+      { step: 1, sub: 2, terms: ["7 grammi", "100", "strong", "fap", "espresso point"] },
+      { step: 1, sub: 3, terms: ["7 grammi", "100", "dek", "fap", "espresso point"] },
+      { step: 1, sub: 4, terms: ["7 grammi", "100", "arabica", "fap", "espresso point"] },
+      { step: 1, sub: 5, terms: ["7 grammi", "100", "fap", "espresso point"] },
+
+      // 2. Espresso italiano strong
+      { step: 2, sub: 1, terms: ["espresso italiano", "strong"] },
+      { step: 2, sub: 2, terms: ["espresso italiano"] },
+
+      // 3. 7 grammi cialda 100 pz classico / strong
+      { step: 3, sub: 1, terms: ["7 grammi", "cialda", "100", "classico"] },
+      { step: 3, sub: 2, terms: ["7 grammi", "cialda", "100", "strong"] },
+      { step: 3, sub: 3, terms: ["7 grammi", "cialda", "100"] },
+
+      // 4. Palette, zucchero, bicchieri
+      { step: 4, sub: 1, terms: ["palette"] },
+      { step: 4, sub: 2, terms: ["zucchero"] },
+      { step: 4, sub: 3, terms: ["bicchieri"] },
+
+      // 5. Solubili FAP: ginseng, orzo, te al limone
+      { step: 5, sub: 1, terms: ["solubil", "fap", "ginseng"] },
+      { step: 5, sub: 2, terms: ["solubil", "fap", "orzo"] },
+      { step: 5, sub: 3, terms: ["solubil", "fap", "limone"] },
+      { step: 5, sub: 4, terms: ["solubil", "fap"] },
+
+      // 6. 7 grammi da 50 in cialda / 30 FAP-EP / 50 Dolce Gusto (strong / classico)
+      { step: 6, sub: 1, terms: ["7 grammi", "50", "cialda"] },
+      { step: 6, sub: 2, terms: ["7 grammi", "30", "fap"] },
+      { step: 6, sub: 3, terms: ["7 grammi", "30", "espresso point"] },
+      { step: 6, sub: 4, terms: ["7 grammi", "50", "dolce gusto", "strong"] },
+      { step: 6, sub: 5, terms: ["7 grammi", "50", "dolce gusto", "classico"] },
+      { step: 6, sub: 6, terms: ["7 grammi", "50", "dolce gusto"] },
+
+      // 7. Solubili FAP nocciolino e camomilla
+      { step: 7, sub: 1, terms: ["solubil", "fap", "nocciolino"] },
+      { step: 7, sub: 2, terms: ["solubil", "fap", "camomilla"] },
+
+      // 8. Gioia FAP 100 pz (classico, strong, arabica, dek) e Gioia cialda 150 pz (strong, classico, dek, arabica)
+      { step: 8, sub: 1, terms: ["gioia", "fap", "100", "classico"] },
+      { step: 8, sub: 2, terms: ["gioia", "fap", "100", "strong"] },
+      { step: 8, sub: 3, terms: ["gioia", "fap", "100", "arabica"] },
+      { step: 8, sub: 4, terms: ["gioia", "fap", "100", "dek"] },
+      { step: 8, sub: 5, terms: ["gioia", "fap", "100"] },
+      { step: 8, sub: 6, terms: ["gioia", "cialda", "150", "strong"] },
+      { step: 8, sub: 7, terms: ["gioia", "cialda", "150", "classico"] },
+      { step: 8, sub: 8, terms: ["gioia", "cialda", "150", "dek"] },
+      { step: 8, sub: 9, terms: ["gioia", "cialda", "150", "arabica"] },
+      { step: 8, sub: 10, terms: ["gioia", "cialda", "150"] },
+
+      // 9. Nuova corsia: 7g 100 pz Nespresso (classico, strong, cremoso)
+      { step: 9, sub: 1, terms: ["7 grammi", "100", "nespresso", "classico"] },
+      { step: 9, sub: 2, terms: ["7 grammi", "100", "nespresso", "strong"] },
+      { step: 9, sub: 3, terms: ["7 grammi", "100", "nespresso", "cremoso"] },
+      { step: 9, sub: 4, terms: ["7 grammi", "100", "nespresso"] },
+
+      // 10. Fior Fiore Strong 100 pz 7g
+      { step: 10, sub: 1, terms: ["fior fiore", "strong", "100"] },
+      { step: 10, sub: 2, terms: ["fior fiore", "100"] },
+
+      // 11. 7g A Modo Mio 100 pz (classica, strong, cremoso)
+      { step: 11, sub: 1, terms: ["7 grammi", "100", "modo mio", "classico"] },
+      { step: 11, sub: 2, terms: ["7 grammi", "100", "modo mio", "strong"] },
+      { step: 11, sub: 3, terms: ["7 grammi", "100", "modo mio", "cremoso"] },
+      { step: 11, sub: 4, terms: ["7 grammi", "100", "modo mio"] },
+
+      // 12. Gioia 30 pz compatibili (A Modo Mio, Fior Fiore, Nespresso, Lavazza A Modo Mio Blue Black)
+      { step: 12, sub: 1, terms: ["gioia", "30", "modo mio", "blue"] },
+      { step: 12, sub: 2, terms: ["gioia", "30", "modo mio"] },
+      { step: 12, sub: 3, terms: ["gioia", "30", "fior fiore"] },
+      { step: 12, sub: 4, terms: ["gioia", "30", "nespresso"] },
+      { step: 12, sub: 5, terms: ["gioia", "30", "lavazza"] },
+      { step: 12, sub: 6, terms: ["gioia", "30"] },
+
+      // 13. Solubili FAP: orzo, anice, ginseng amaro
+      { step: 13, sub: 1, terms: ["solubil", "fap", "orzo"] },
+      { step: 13, sub: 2, terms: ["solubil", "fap", "anice"] },
+      { step: 13, sub: 3, terms: ["solubil", "fap", "ginseng amaro"] },
+
+      // 14. Solubili Nespresso, Dolce Gusto, A Modo Mio
+      { step: 14, sub: 1, terms: ["solubil", "nespresso", "orzo"] },
+      { step: 14, sub: 2, terms: ["solubil", "nespresso", "ginseng"] },
+      { step: 14, sub: 3, terms: ["solubil", "nespresso", "limone"] },
+      { step: 14, sub: 4, terms: ["solubil", "nespresso"] },
+      { step: 14, sub: 5, terms: ["solubil", "dolce gusto", "orzo"] },
+      { step: 14, sub: 6, terms: ["solubil", "dolce gusto", "ginseng"] },
+      { step: 14, sub: 7, terms: ["solubil", "dolce gusto", "limone"] },
+      { step: 14, sub: 8, terms: ["solubil", "dolce gusto"] },
+      { step: 14, sub: 9, terms: ["solubil", "modo mio", "orzo"] },
+      { step: 14, sub: 10, terms: ["solubil", "modo mio", "ginseng"] },
+      { step: 14, sub: 11, terms: ["solubil", "modo mio", "limone"] },
+      { step: 14, sub: 12, terms: ["solubil", "modo mio"] },
+
+      // 15. Aroma Vero di Gioia
+      { step: 15, sub: 1, terms: ["aroma vero", "gioia"] },
+      { step: 15, sub: 2, terms: ["aroma vero"] },
+
+      // 16. Caffitaly
+      { step: 16, sub: 1, terms: ["caffitaly"] },
+
+      // 17. illy
+      { step: 17, sub: 1, terms: ["illy"] }
+    ];
+
+    function testoRicercaRigaOrdine(riga) {
+      const cat = dati.prodotti.find(p =>
+        (riga.codice && p.codice === riga.codice) ||
+        (p.nome && p.nome === riga.nome)
+      );
+      return [
+        riga.categoria,
+        riga.marchio,
+        riga.nome,
+        riga.formato,
+        riga.codice,
+        cat && cat.categoria,
+        cat && cat.marchio,
+        cat && cat.nome,
+        cat && cat.formato,
+        cat && cat.codice
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .replace(/à/g, "a")
+        .replace(/è|é/g, "e")
+        .replace(/ì/g, "i")
+        .replace(/ò/g, "o")
+        .replace(/ù/g, "u");
+    }
+
+    function punteggioCorsiaRiga(riga) {
+      const testo = testoRicercaRigaOrdine(riga);
+      let best = null;
+
+      for (const regola of ORDINE_CORSIA_REGOLE) {
+        const matchCount = regola.terms.filter(t => testo.includes(t)).length;
+        if (matchCount === regola.terms.length) {
+          if (!best || matchCount > best.matchCount || (matchCount === best.matchCount && (regola.step < best.step || (regola.step === best.step && regola.sub < best.sub)))) {
+            best = {
+              step: regola.step,
+              sub: regola.sub,
+              matchCount
+            };
+          }
+        }
+      }
+
+      if (best) {
+        return { matched: true, step: best.step, sub: best.sub, matchCount: best.matchCount };
+      }
+
+      // Tutto ciò che non è nella sequenza indicata va in fondo nell'ordine originale della commessa
+      return { matched: false, step: 9999, sub: 9999, matchCount: 0 };
+    }
+
+    function ordinaRighePerCorsia(itemsConIndice) {
+      return [...itemsConIndice].sort((a, b) => {
+        const pa = punteggioCorsiaRiga(a.r);
+        const pb = punteggioCorsiaRiga(b.r);
+
+        if (pa.matched !== pb.matched) {
+          return pa.matched ? -1 : 1;
+        }
+        if (pa.step !== pb.step) {
+          return pa.step - pb.step;
+        }
+        if (pa.matchCount !== pb.matchCount) {
+          return pb.matchCount - pa.matchCount;
+        }
+        if (pa.sub !== pb.sub) {
+          return pa.sub - pb.sub;
+        }
+        // Preserva l'ordine originale dell'ordine inviato dalla commessa
+        return a.idx - b.idx;
+      });
+    }
+
     function renderListaOrdiniMagazzino() {
       const contenitore = $("listaOrdini");
       contenitore.innerHTML = "";
@@ -2205,7 +2385,8 @@
         const body = document.createElement("div");
         body.className = "orderGroupBody" + (isOpen ? "" : " hidden");
 
-        gruppo.items.forEach(({ r, idx }) => {
+        const itemsOrdinati = ordinaRighePerCorsia(gruppo.items);
+        itemsOrdinati.forEach(({ r, idx }) => {
           body.appendChild(creaRigaProdottoOrdine(r, idx));
         });
 
