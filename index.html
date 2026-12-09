@@ -161,14 +161,14 @@
       position: absolute;
       inset: 0;
       border-radius: 16px;
-      padding: 2px;
+      padding: 2.5px;
       background: linear-gradient(
         120deg,
-        rgba(216, 189, 134, 0.22) 0%,
-        rgba(231, 203, 142, 0.45) 35%,
-        #fff5d6 50%,
-        rgba(231, 203, 142, 0.45) 65%,
-        rgba(216, 189, 134, 0.22) 100%
+        rgba(216, 189, 134, 0.36) 0%,
+        rgba(231, 203, 142, 0.72) 32%,
+        #fff9e6 50%,
+        rgba(231, 203, 142, 0.72) 68%,
+        rgba(216, 189, 134, 0.36) 100%
       );
       background-size: 300% 300%;
       -webkit-mask:
@@ -179,6 +179,7 @@
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
       mask-composite: exclude;
+      filter: drop-shadow(0 0 8px rgba(231, 203, 142, 0.45));
       pointer-events: none;
       z-index: 3;
       animation: stageBorderLoop 6.5s linear infinite;
@@ -275,6 +276,35 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(2px);
       animation: loginFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    }
+
+    .loginBox::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      padding: 1.5px;
+      background: linear-gradient(
+        120deg,
+        rgba(216, 189, 134, 0.25) 0%,
+        rgba(231, 203, 142, 0.62) 35%,
+        #fff7de 50%,
+        rgba(231, 203, 142, 0.62) 65%,
+        rgba(216, 189, 134, 0.25) 100%
+      );
+      background-size: 300% 300%;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 6px rgba(231, 203, 142, 0.32));
+      pointer-events: none;
+      z-index: 3;
+      animation: stageBorderLoop 6.5s linear infinite;
     }
 
     .loginBox #modeBox,
