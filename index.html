@@ -1335,6 +1335,77 @@
       }
     }
 
+    function chiaveBozzaMagazzino(nomeUtente) {
+      return "7grammi_mag_bozza_" + String(nomeUtente || "").trim().toLowerCase();
+    }
+
+    function chiaveRigaMagazzino(r, fallbackIdx) {
+      const idOrd = String(r.idOrdine || r.ID_Ordine || "").trim();
+      const cod = String(r.codice || "").trim();
+      const nome = String(r.nome || "").trim();
+      const qta = String(r.qtaRichiesta ?? "").trim();
+      const note = String(r.note || "").trim();
+      if (idOrd || cod || nome) {
+        return [idOrd, cod, nome, qta, note].join("|");
+      }
+      return "idx_" + fallbackIdx;
+    }
+
+    function salvaBozzaMagazzino() {
+      if (!utente || ruolo !== "magazzino" || !Array.isArray(ordini) || !ordini.length) return;
+      try {
+        const stati = {};
+        ordini.forEach((r, idx) => {
+          const chkEl = $("seleziona" + idx);
+          const inpEl = $("caricata" + idx);
+          const selezionata = chkEl ? chkEl.checked : Boolean(r._selezionata);
+          const qtaCaricata = inpEl ? inpEl.value : (r._qtaCaricata !== undefined ? r._qtaCaricata : r.qtaRichiesta);
+
+          r._selezionata = selezionata;
+          r._qtaCaricata = qtaCaricata;
+
+          const haModifica = selezionata || (String(qtaCaricata ?? "").trim() !== "" && String(qtaCaricata) !== String(r.qtaRichiesta));
+          if (haModifica) {
+            stati[chiaveRigaMagazzino(r, idx)] = {
+              selezionata,
+              qtaCaricata
+            };
+          }
+        });
+
+        localStorage.setItem(chiaveBozzaMagazzino(utente), JSON.stringify({
+          filtroPvMag,
+          stati
+        }));
+      } catch (_) {}
+    }
+
+    function applicaBozzaMagazzino(nomeUtente) {
+      if (!nomeUtente || !Array.isArray(ordini) || !ordini.length) return;
+      try {
+        const raw = localStorage.getItem(chiaveBozzaMagazzino(nomeUtente));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const stati = (parsed && parsed.stati) || {};
+
+        ordini.forEach((r, idx) => {
+          const k = chiaveRigaMagazzino(r, idx);
+          if (Object.prototype.hasOwnProperty.call(stati, k)) {
+            r._selezionata = Boolean(stati[k].selezionata);
+            if (stati[k].qtaCaricata !== undefined && stati[k].qtaCaricata !== null) {
+              r._qtaCaricata = stati[k].qtaCaricata;
+            }
+          }
+        });
+      } catch (_) {}
+    }
+
+    function cancellaBozzaMagazzino(nomeUtente) {
+      try {
+        localStorage.removeItem(chiaveBozzaMagazzino(nomeUtente || utente));
+      } catch (_) {}
+    }
+
     function cancellaBozzaCarrello(nomeUtente) {
       try {
         localStorage.removeItem(chiaveBozzaUtente(nomeUtente || utente));
@@ -1983,6 +2054,7 @@
     }
 
     function mostraVistaMagazzino(vista) {
+      if (ruolo === "magazzino") salvaBozzaMagazzino();
       $("viewMagOrdini").classList.toggle("hidden", vista !== "ordini");
       $("viewMagStats").classList.toggle("hidden", vista !== "stats");
 
@@ -2073,6 +2145,7 @@
       check.addEventListener("change", () => {
         r._selezionata = check.checked;
         d.classList.toggle("is-checked", check.checked);
+        salvaBozzaMagazzino();
       });
       d.appendChild(check);
 
@@ -2112,6 +2185,7 @@
       inp.id = "caricata" + idx;
       inp.addEventListener("input", () => {
         r._qtaCaricata = inp.value;
+        salvaBozzaMagazzino();
       });
 
       const qbox = document.createElement("div");
@@ -2423,6 +2497,7 @@
       try {
         const arr = await api("getOrdiniInAttesa", { token: sessionToken });
         ordini = Array.isArray(arr) ? arr : [];
+        applicaBozzaMagazzino(utente);
         renderListaOrdiniMagazzino();
       } catch (e) {
         $("listaOrdini").textContent = e.message || String(e);
@@ -2479,7 +2554,9 @@
         await api("confermaEvasione", { token: sessionToken, righe });
         clearInterval(timerAvanzamento);
         impostaAvanzamentoSalva(100, "Completato · 100%");
+        cancellaBozzaMagazzino(utente);
         await caricaOrdini();
+        salvaBozzaMagazzino();
         resetPulsanteSalva();
         mostraSuccesso("Ordine Registrato", "La preparazione è stata salvata nello storico.");
       } catch (e) {
@@ -2597,7 +2674,9 @@
       }
 
       const tokenDaChiudere = sessionToken;
+      const utenteUscente = utente;
       salvaBozzaCarrello();
+      if (ruolo === "magazzino") salvaBozzaMagazzino();
       sessionToken = null;
       utente = null;
       ruolo = null;
