@@ -510,9 +510,24 @@
     .danger { background: var(--danger-bg); color: var(--danger-text); }
     .smallButton { padding: 8px 11px; font-size: 13px; margin: 0; }
 
+    @keyframes progressShimmer {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
     #salva, #invia {
       width: 100%;
-      transition: background 0.25s ease;
+      background-size: 200% 100%;
+      transition: background-position 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    #salva.is-loading, #invia.is-loading {
+      animation: progressShimmer 1.6s linear infinite;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
     }
 
     #salva:disabled, #invia:disabled {
@@ -1813,8 +1828,12 @@
 
     function impostaAvanzamentoInvia(percentuale, testo) {
       const btn = $("invia");
-      const pct = Math.max(0, Math.min(100, Math.round(percentuale)));
-      btn.style.background = `linear-gradient(90deg, #16a34a 0% ${pct}%, #14532d ${pct}% 100%)`;
+      const pct = Math.max(0, Math.min(100, percentuale));
+      const posX = 100 - pct;
+      btn.classList.add("is-loading");
+      btn.style.backgroundImage = "linear-gradient(90deg, #14532d 0%, #15803d 32%, #22c55e 52%, #86efac 66%, #16a34a 84%, #14532d 100%)";
+      btn.style.backgroundSize = "220% 100%";
+      btn.style.backgroundPosition = `${posX}% 50%`;
       btn.style.color = "#fff";
       btn.textContent = testo;
     }
@@ -1822,6 +1841,10 @@
     function resetPulsanteInvia() {
       const btn = $("invia");
       btn.disabled = false;
+      btn.classList.remove("is-loading");
+      btn.style.backgroundImage = "";
+      btn.style.backgroundSize = "";
+      btn.style.backgroundPosition = "";
       btn.style.background = "";
       btn.style.color = "";
       btn.textContent = "Invia ordine al magazzino";
@@ -1837,15 +1860,15 @@
       };
 
       $("invia").disabled = true;
-      let pct = 12;
-      impostaAvanzamentoInvia(pct, `Invio in corso... ${pct}%`);
+      let pct = 8;
+      impostaAvanzamentoInvia(pct, `Invio in corso... ${Math.round(pct)}%`);
 
       const timerAvanzamento = setInterval(() => {
-        if (pct < 90) {
-          pct = Math.min(90, pct + (pct < 50 ? 14 : 6));
-          impostaAvanzamentoInvia(pct, `Invio ordine... ${pct}%`);
+        if (pct < 92) {
+          pct = Math.min(92, pct + (pct < 45 ? 4.5 : 1.8));
+          impostaAvanzamentoInvia(pct, `Invio ordine... ${Math.round(pct)}%`);
         }
-      }, 350);
+      }, 120);
 
       try {
         const r = await api("inviaOrdine", { payload });
@@ -2142,8 +2165,12 @@
 
     function impostaAvanzamentoSalva(percentuale, testo) {
       const btn = $("salva");
-      const pct = Math.max(0, Math.min(100, Math.round(percentuale)));
-      btn.style.background = `linear-gradient(90deg, #16a34a 0% ${pct}%, #14532d ${pct}% 100%)`;
+      const pct = Math.max(0, Math.min(100, percentuale));
+      const posX = 100 - pct;
+      btn.classList.add("is-loading");
+      btn.style.backgroundImage = "linear-gradient(90deg, #14532d 0%, #15803d 32%, #22c55e 52%, #86efac 66%, #16a34a 84%, #14532d 100%)";
+      btn.style.backgroundSize = "220% 100%";
+      btn.style.backgroundPosition = `${posX}% 50%`;
       btn.style.color = "#fff";
       btn.textContent = testo;
     }
@@ -2151,6 +2178,10 @@
     function resetPulsanteSalva() {
       const btn = $("salva");
       btn.disabled = false;
+      btn.classList.remove("is-loading");
+      btn.style.backgroundImage = "";
+      btn.style.backgroundSize = "";
+      btn.style.backgroundPosition = "";
       btn.style.background = "";
       btn.style.color = "";
       btn.textContent = "Confermato – Carrello Pronto";
@@ -2168,15 +2199,15 @@
       if (!righe.length) return alert("Spunta almeno un prodotto preparato prima di confermare.");
 
       $("salva").disabled = true;
-      let pct = 12;
-      impostaAvanzamentoSalva(pct, `Invio in corso... ${pct}%`);
+      let pct = 8;
+      impostaAvanzamentoSalva(pct, `Invio in corso... ${Math.round(pct)}%`);
 
       const timerAvanzamento = setInterval(() => {
-        if (pct < 90) {
-          pct = Math.min(90, pct + (pct < 50 ? 14 : 6));
-          impostaAvanzamentoSalva(pct, `Salvataggio evasione... ${pct}%`);
+        if (pct < 92) {
+          pct = Math.min(92, pct + (pct < 45 ? 4.5 : 1.8));
+          impostaAvanzamentoSalva(pct, `Salvataggio evasione... ${Math.round(pct)}%`);
         }
-      }, 350);
+      }, 120);
 
       try {
         await api("confermaEvasione", { token: sessionToken, righe });
