@@ -2225,92 +2225,102 @@
     }
 
     const ORDINE_CORSIA_REGOLE = [
-      { step: 1, sub: 1, terms: ["7 grammi", "100", "classico", "fap", "espresso point"] },
-      { step: 1, sub: 2, terms: ["7 grammi", "100", "strong", "fap", "espresso point"] },
-      { step: 1, sub: 3, terms: ["7 grammi", "100", "dek", "fap", "espresso point"] },
-      { step: 1, sub: 4, terms: ["7 grammi", "100", "arabica", "fap", "espresso point"] },
-      { step: 1, sub: 5, terms: ["7 grammi", "100", "fap", "espresso point"] },
+      // 1. 7GRAMMI ESPRESSO POINT 100PZ
+      { step: 1, sub: 1, all: ["7 grammi", "100", "classico"], any: ["fap", "espresso point"] },
+      { step: 1, sub: 2, all: ["7 grammi", "100", "strong"], any: ["fap", "espresso point"] },
+      { step: 1, sub: 3, all: ["7 grammi", "100"], any: ["fap", "espresso point"], any2: ["dek", "deca", "decaffeinato"] },
+      { step: 1, sub: 4, all: ["7 grammi", "100", "arabica"], any: ["fap", "espresso point"] },
+      { step: 1, sub: 5, all: ["7 grammi", "100"], any: ["fap", "espresso point"], any2: ["esp. italiano strong", "esp italiano strong", "espresso italiano strong"] },
+      { step: 1, sub: 6, all: ["7 grammi", "100"], any: ["fap", "espresso point"] },
 
-      { step: 2, sub: 1, terms: ["espresso italiano", "strong"] },
-      { step: 2, sub: 2, terms: ["espresso italiano"] },
+      // 2. 7GRAMMI CIALDE 44MM 100 PZ
+      { step: 2, sub: 1, all: ["7 grammi", "cialda", "100", "classico"] },
+      { step: 2, sub: 2, all: ["7 grammi", "cialda", "100", "strong"] },
+      { step: 2, sub: 3, all: ["7 grammi", "cialda", "100"] },
 
-      { step: 3, sub: 1, terms: ["7 grammi", "cialda", "100", "classico"] },
-      { step: 3, sub: 2, terms: ["7 grammi", "cialda", "100", "strong"] },
-      { step: 3, sub: 3, terms: ["7 grammi", "cialda", "100"] },
+      // 3. PALETTE, BICCHIERI, ZUCCHERO
+      { step: 3, sub: 1, all: ["palette"] },
+      { step: 3, sub: 2, all: ["bicchieri"] },
+      { step: 3, sub: 3, all: ["zucchero"] },
 
-      { step: 4, sub: 1, terms: ["palette"] },
-      { step: 4, sub: 2, terms: ["zucchero"] },
-      { step: 4, sub: 3, terms: ["bicchieri"] },
+      // 4. SOLUBILI FAP: ORZO, GINSENG, TE
+      { step: 4, sub: 1, all: ["solubil", "fap", "orzo"] },
+      { step: 4, sub: 2, all: ["solubil", "fap", "ginseng"] },
+      { step: 4, sub: 3, all: ["solubil", "fap", "te"] },
+      { step: 4, sub: 4, all: ["solubil", "fap"] },
 
-      { step: 5, sub: 1, terms: ["solubil", "fap", "ginseng"] },
-      { step: 5, sub: 2, terms: ["solubil", "fap", "orzo"] },
-      { step: 5, sub: 3, terms: ["solubil", "fap", "limone"] },
-      { step: 5, sub: 4, terms: ["solubil", "fap"] },
+      // 5. CAPSULE FAP / ESPRESSO POINT 7 GRAMMI 30PZ
+      { step: 5, sub: 1, all: ["7 grammi", "30"], any: ["fap", "espresso point"] },
 
-      { step: 6, sub: 1, terms: ["7 grammi", "50", "cialda"] },
-      { step: 6, sub: 2, terms: ["7 grammi", "30", "fap"] },
-      { step: 6, sub: 3, terms: ["7 grammi", "30", "espresso point"] },
-      { step: 6, sub: 4, terms: ["7 grammi", "50", "dolce gusto", "strong"] },
-      { step: 6, sub: 5, terms: ["7 grammi", "50", "dolce gusto", "classico"] },
-      { step: 6, sub: 6, terms: ["7 grammi", "50", "dolce gusto"] },
+      // 6. CIALDE 44MM 7GRAMMI 50 PZ
+      { step: 6, sub: 1, all: ["7 grammi", "cialda", "50"] },
 
-      { step: 7, sub: 1, terms: ["solubil", "fap", "nocciolino"] },
-      { step: 7, sub: 2, terms: ["solubil", "fap", "camomilla"] },
+      // 7. DOLCE GUSTO 7GRAMMI 50 PZ
+      { step: 7, sub: 1, all: ["7 grammi", "dolce gusto", "50"] },
 
-      { step: 8, sub: 1, terms: ["gioia", "fap", "100", "classico"] },
-      { step: 8, sub: 2, terms: ["gioia", "fap", "100", "strong"] },
-      { step: 8, sub: 3, terms: ["gioia", "fap", "100", "arabica"] },
-      { step: 8, sub: 4, terms: ["gioia", "fap", "100", "dek"] },
-      { step: 8, sub: 5, terms: ["gioia", "fap", "100"] },
-      { step: 8, sub: 6, terms: ["gioia", "cialda", "150", "strong"] },
-      { step: 8, sub: 7, terms: ["gioia", "cialda", "150", "classico"] },
-      { step: 8, sub: 8, terms: ["gioia", "cialda", "150", "dek"] },
-      { step: 8, sub: 9, terms: ["gioia", "cialda", "150", "arabica"] },
-      { step: 8, sub: 10, terms: ["gioia", "cialda", "150"] },
+      // 8. SOLUBILI FAP: NOCCIOLINO, CAMOMILLA
+      { step: 8, sub: 1, all: ["solubil", "fap", "nocciolino"] },
+      { step: 8, sub: 2, all: ["solubil", "fap", "camomilla"] },
 
-      { step: 9, sub: 1, terms: ["7 grammi", "100", "nespresso", "classico"] },
-      { step: 9, sub: 2, terms: ["7 grammi", "100", "nespresso", "strong"] },
-      { step: 9, sub: 3, terms: ["7 grammi", "100", "nespresso", "cremoso"] },
-      { step: 9, sub: 4, terms: ["7 grammi", "100", "nespresso"] },
+      // 9. CIALDE 44MM GIOIA
+      { step: 9, sub: 1, all: ["gioia", "cialda"] },
 
-      { step: 10, sub: 1, terms: ["fior fiore", "strong", "100"] },
-      { step: 10, sub: 2, terms: ["fior fiore", "100"] },
+      // 10. CAPSULE FAP/ESPRESSO POINT GIOIA 100PZ
+      { step: 10, sub: 1, all: ["gioia", "100"], any: ["fap", "espresso point"] },
 
-      { step: 11, sub: 1, terms: ["7 grammi", "100", "modo mio", "classico"] },
-      { step: 11, sub: 2, terms: ["7 grammi", "100", "modo mio", "strong"] },
-      { step: 11, sub: 3, terms: ["7 grammi", "100", "modo mio", "cremoso"] },
-      { step: 11, sub: 4, terms: ["7 grammi", "100", "modo mio"] },
+      // 11. ESSE CAFFE ORIGINALE
+      { step: 11, sub: 1, all: ["esse caffe"] },
 
-      { step: 12, sub: 1, terms: ["gioia", "30", "modo mio", "blue"] },
-      { step: 12, sub: 2, terms: ["gioia", "30", "modo mio"] },
-      { step: 12, sub: 3, terms: ["gioia", "30", "fior fiore"] },
-      { step: 12, sub: 4, terms: ["gioia", "30", "nespresso"] },
-      { step: 12, sub: 5, terms: ["gioia", "30", "lavazza"] },
-      { step: 12, sub: 6, terms: ["gioia", "30"] },
+      // 12. NESPRESSO 7 GRAMMI
+      { step: 12, sub: 1, all: ["7 grammi", "nespresso"] },
 
-      { step: 13, sub: 1, terms: ["solubil", "fap", "orzo"] },
-      { step: 13, sub: 2, terms: ["solubil", "fap", "anice"] },
-      { step: 13, sub: 3, terms: ["solubil", "fap", "ginseng amaro"] },
+      // 13. FIORFIORE 7 GRAMMI
+      { step: 13, sub: 1, all: ["7 grammi"], any: ["fiorfiore", "fior fiore"] },
 
-      { step: 14, sub: 1, terms: ["solubil", "nespresso", "orzo"] },
-      { step: 14, sub: 2, terms: ["solubil", "nespresso", "ginseng"] },
-      { step: 14, sub: 3, terms: ["solubil", "nespresso", "limone"] },
-      { step: 14, sub: 4, terms: ["solubil", "nespresso"] },
-      { step: 14, sub: 5, terms: ["solubil", "dolce gusto", "orzo"] },
-      { step: 14, sub: 6, terms: ["solubil", "dolce gusto", "ginseng"] },
-      { step: 14, sub: 7, terms: ["solubil", "dolce gusto", "limone"] },
-      { step: 14, sub: 8, terms: ["solubil", "dolce gusto"] },
-      { step: 14, sub: 9, terms: ["solubil", "modo mio", "orzo"] },
-      { step: 14, sub: 10, terms: ["solubil", "modo mio", "ginseng"] },
-      { step: 14, sub: 11, terms: ["solubil", "modo mio", "limone"] },
-      { step: 14, sub: 12, terms: ["solubil", "modo mio"] },
+      // 14. A MODO MIO 7GRAMMI
+      { step: 14, sub: 1, all: ["7 grammi", "modo mio"] },
 
-      { step: 15, sub: 1, terms: ["aroma vero", "gioia"] },
-      { step: 15, sub: 2, terms: ["aroma vero"] },
+      // 15. IN BLACK/BLUE GIOIA
+      { step: 15, sub: 1, all: ["gioia"], any: ["black", "blue"] },
 
-      { step: 16, sub: 1, terms: ["caffitaly"] },
+      // 16. FIRMA GIOIA
+      { step: 16, sub: 1, all: ["gioia", "firma"] },
 
-      { step: 17, sub: 1, terms: ["illy"] }
+      // 17. NESPRESSO GIOIA
+      { step: 17, sub: 1, all: ["gioia", "nespresso"] },
+
+      // 18. A MODO MIO GIOIA
+      { step: 18, sub: 1, all: ["gioia", "modo mio"] },
+
+      // 19. FIOR FIORE GIOIA
+      { step: 19, sub: 1, all: ["gioia"], any: ["fiorfiore", "fior fiore"] },
+
+      // 20. DOLCE GUSTO GIOIA
+      { step: 20, sub: 1, all: ["gioia", "dolce gusto"] },
+
+      // 21. SOLUBILI DOLCE GUSTO
+      { step: 21, sub: 1, all: ["solubil", "dolce gusto"] },
+
+      // 22. SOLUBILI NESPRESSO
+      { step: 22, sub: 1, all: ["solubil", "nespresso"] },
+
+      // 23. SOLUBILI A MODO MIO
+      { step: 23, sub: 1, all: ["solubil", "modo mio"] },
+
+      // 24. SOLUBILI FAP: ORZO AMARO, ORZO ANICE, ORZO AROMATIZZATO
+      { step: 24, sub: 1, all: ["solubil", "fap", "orzo amaro"] },
+      { step: 24, sub: 2, all: ["solubil", "fap", "orzo anice"] },
+      { step: 24, sub: 3, all: ["solubil", "fap", "orzo aromatizzato"] },
+
+      // 25. AROMA VERO GIOIA
+      { step: 25, sub: 1, all: ["aroma vero", "gioia"] },
+      { step: 25, sub: 2, all: ["aroma vero"] },
+
+      // 26. CAFFITALY
+      { step: 26, sub: 1, all: ["caffitaly"] },
+
+      // 27. ILLY
+      { step: 27, sub: 1, all: ["illy"] }
     ];
 
     function testoRicercaRigaOrdine(riga) {
@@ -2345,8 +2355,16 @@
       let best = null;
 
       for (const regola of ORDINE_CORSIA_REGOLE) {
-        const matchCount = regola.terms.filter(t => testo.includes(t)).length;
-        if (matchCount === regola.terms.length) {
+        const allOk = (regola.all || []).every(t => testo.includes(t));
+        const anyOk = !regola.any || regola.any.some(t => testo.includes(t));
+        const any2Ok = !regola.any2 || regola.any2.some(t => testo.includes(t));
+
+        if (allOk && anyOk && any2Ok) {
+          const matchCount =
+            (regola.all ? regola.all.length : 0) +
+            (regola.any ? 1 : 0) +
+            (regola.any2 ? 1 : 0);
+
           if (!best || matchCount > best.matchCount || (matchCount === best.matchCount && (regola.step < best.step || (regola.step === best.step && regola.sub < best.sub)))) {
             best = {
               step: regola.step,
