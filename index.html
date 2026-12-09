@@ -573,6 +573,11 @@
       background: var(--surface-soft);
     }
 
+    #preview.product {
+      background: #fdf9f2;
+      border-color: #d8c29d;
+    }
+
     .product .grow { flex: 1; min-width: 0; }
     .product input[type="number"] { max-width: 110px; }
 
@@ -703,11 +708,17 @@
       background: #fdf7ec;
       border: 1px solid #e5c693;
       border-radius: 12px;
-      padding: 14px;
-      margin-top: 18px;
+      padding: 12px 14px;
+      margin-top: 16px;
     }
 
-    .extraBox h4 { margin-top: 0; }
+    .extraBox h4 { margin: 0 0 8px; }
+
+    #extraTesto::placeholder {
+      color: #9e8d7c;
+      opacity: 1;
+      font-size: 14px;
+    }
 
     .cartLine, .searchResult {
       display: flex;
@@ -962,6 +973,21 @@
         height: 48px;
         flex: 0 0 48px;
       }
+      #preview.product {
+        padding: 11px;
+        gap: 11px;
+      }
+      #preview.product img {
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+      }
+      #preview.product #nomeProd {
+        font-size: 15px;
+      }
+      #preview.product #dettagli {
+        font-size: 13px;
+      }
       .product .grow b {
         font-size: 13.5px;
         line-height: 1.25;
@@ -1090,8 +1116,7 @@
 
     <div class="extraBox">
       <h4>Prodotti extra / note</h4>
-      <label for="extraTesto">Scrivi qui quello che ti serve</label>
-      <input id="extraTesto" maxlength="500" placeholder="Es. 2 pacchi bicchieri carta o avviso urgente">
+      <input id="extraTesto" maxlength="500" placeholder="Scrivi qui quello che ti serve (es. 2 pacchi bicchieri o avviso)">
       <button type="button" class="secondary" onclick="aggiungiExtra()">+ Aggiungi al carrello</button>
     </div>
 
