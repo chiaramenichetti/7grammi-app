@@ -480,6 +480,16 @@
     .danger { background: var(--danger-bg); color: var(--danger-text); }
     .smallButton { padding: 8px 11px; font-size: 13px; margin: 0; }
 
+    #salva, #invia {
+      width: 100%;
+      transition: background 0.25s ease;
+    }
+
+    #salva:disabled, #invia:disabled {
+      opacity: 1;
+      cursor: wait;
+    }
+
     .msg {
       padding: 11px 13px;
       border-radius: 10px;
@@ -1227,6 +1237,40 @@
       });
     }
 
+    function formattaEtichettaMese(valoreMese) {
+      const s = String(valoreMese || "").trim();
+      if (!s || s === "TUTTI") return "Tutti i mesi";
+
+      const mesiIt = [
+        "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+        "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
+      ];
+
+      // Caso 1: formato "YYYY-MM" o "YYYY/MM" (es. "2026-12")
+      let m = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?$/);
+      if (m) {
+        const anno = m[1];
+        const idx = parseInt(m[2], 10) - 1;
+        if (idx >= 0 && idx < 12) return `${mesiIt[idx]} ${anno}`;
+      }
+
+      // Caso 2: formato "MM/YYYY" o "MM-YYYY" (es. "12/2026")
+      m = s.match(/^(\d{1,2})[-/](\d{4})$/);
+      if (m) {
+        const idx = parseInt(m[1], 10) - 1;
+        const anno = m[2];
+        if (idx >= 0 && idx < 12) return `${mesiIt[idx]} ${anno}`;
+      }
+
+      // Caso 3: oggetto Date serializzato (es. "Tue Dec 01 2026 00:00:00 GMT+0100...")
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${mesiIt[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      return s;
+    }
+
     function mess(id, testo) {
       $(id).textContent = testo;
       $(id).classList.remove("hidden");
@@ -1700,6 +1744,22 @@
       });
     }
 
+    function impostaAvanzamentoInvia(percentuale, testo) {
+      const btn = $("invia");
+      const pct = Math.max(0, Math.min(100, Math.round(percentuale)));
+      btn.style.background = `linear-gradient(90deg, #16a34a 0% ${pct}%, #14532d ${pct}% 100%)`;
+      btn.style.color = "#fff";
+      btn.textContent = testo;
+    }
+
+    function resetPulsanteInvia() {
+      const btn = $("invia");
+      btn.disabled = false;
+      btn.style.background = "";
+      btn.style.color = "";
+      btn.textContent = "Invia ordine al magazzino";
+    }
+
     async function invia() {
       if (!carrello.length) return alert("Il carrello è vuoto.");
 
@@ -1710,15 +1770,24 @@
       };
 
       $("invia").disabled = true;
-      $("invia").textContent = "Invio in corso...";
+      let pct = 12;
+      impostaAvanzamentoInvia(pct, `Invio in corso... ${pct}%`);
+
+      const timerAvanzamento = setInterval(() => {
+        if (pct < 90) {
+          pct = Math.min(90, pct + (pct < 50 ? 14 : 6));
+          impostaAvanzamentoInvia(pct, `Invio ordine... ${pct}%`);
+        }
+      }, 350);
 
       try {
         const r = await api("inviaOrdine", { payload });
+        clearInterval(timerAvanzamento);
+        impostaAvanzamentoInvia(100, "Completato · 100%");
         cancellaBozzaCarrello(utente);
         carrello = [];
         renderCarrello();
-        $("invia").disabled = false;
-        $("invia").textContent = "Invia ordine al magazzino";
+        resetPulsanteInvia();
 
         const dettaglio = r.emailInviata
           ? "Ordine " + r.idOrdine + " inviato correttamente. Ritorno alla schermata iniziale..."
@@ -1731,8 +1800,8 @@
           chiudiSuccesso();
         }, 3000);
       } catch (e) {
-        $("invia").disabled = false;
-        $("invia").textContent = "Invia ordine al magazzino";
+        clearInterval(timerAvanzamento);
+        resetPulsanteInvia();
         mostraVistaCommessa("ordine");
         mess("ordineMsg", e.message || String(e));
       }
@@ -2004,6 +2073,22 @@
       }
     }
 
+    function impostaAvanzamentoSalva(percentuale, testo) {
+      const btn = $("salva");
+      const pct = Math.max(0, Math.min(100, Math.round(percentuale)));
+      btn.style.background = `linear-gradient(90deg, #16a34a 0% ${pct}%, #14532d ${pct}% 100%)`;
+      btn.style.color = "#fff";
+      btn.textContent = testo;
+    }
+
+    function resetPulsanteSalva() {
+      const btn = $("salva");
+      btn.disabled = false;
+      btn.style.background = "";
+      btn.style.color = "";
+      btn.textContent = "Confermato – Carrello Pronto";
+    }
+
     async function salva() {
       const righe = ordini
         .map((r, i) => ({
@@ -2016,14 +2101,26 @@
       if (!righe.length) return alert("Spunta almeno un prodotto preparato prima di confermare.");
 
       $("salva").disabled = true;
+      let pct = 12;
+      impostaAvanzamentoSalva(pct, `Invio in corso... ${pct}%`);
+
+      const timerAvanzamento = setInterval(() => {
+        if (pct < 90) {
+          pct = Math.min(90, pct + (pct < 50 ? 14 : 6));
+          impostaAvanzamentoSalva(pct, `Salvataggio evasione... ${pct}%`);
+        }
+      }, 350);
 
       try {
         await api("confermaEvasione", { token: sessionToken, righe });
-        $("salva").disabled = false;
+        clearInterval(timerAvanzamento);
+        impostaAvanzamentoSalva(100, "Completato · 100%");
+        await caricaOrdini();
+        resetPulsanteSalva();
         mostraSuccesso("Ordine Registrato", "La preparazione è stata salvata nello storico.");
-        caricaOrdini();
       } catch (e) {
-        $("salva").disabled = false;
+        clearInterval(timerAvanzamento);
+        resetPulsanteSalva();
         alert(e.message || String(e));
       }
     }
@@ -2042,7 +2139,7 @@
         (s.mesi || []).forEach(m => {
           const o = document.createElement("option");
           o.value = m;
-          o.textContent = m;
+          o.textContent = formattaEtichettaMese(m);
           $("mese").appendChild(o);
         });
         $("mese").value = (s.mesi || []).includes(mesePrecedente) ? mesePrecedente : "TUTTI";
