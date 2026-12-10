@@ -689,6 +689,19 @@
       white-space: nowrap;
     }
 
+    .orderGroupCartBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--espresso-mid);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     .orderGroupChevron {
       font-size: 14px;
       color: var(--espresso);
@@ -1293,7 +1306,7 @@
     const ASSET_LOGO = "./images/7G_ORIZbianco.png";
     const ASSET_RAMO_DESTRA = "./images/foglia caffe1.jpg";
     const ASSET_RAMO_SINISTRA = "./images/foglia caffe.jpg";
-    
+
 let dati = { utenti: [], prodotti: [] };
     let utente = null;
     let ruolo = null;
@@ -2259,6 +2272,58 @@ let dati = { utenti: [], prodotti: [] };
       });
     }
 
+    function leggiCoeffCarrelloRiga(riga) {
+      const candidati = [
+        riga && riga.coeff_carrello,
+        riga && riga.coeffCarrello,
+        riga && riga.col9,
+        riga && riga.I
+      ];
+
+      let rawCoeff = candidati.find(v => v !== null && v !== undefined && String(v).trim() !== "");
+
+      if ((rawCoeff === null || rawCoeff === undefined || String(rawCoeff).trim() === "") && Array.isArray(dati.prodotti)) {
+        const cat = dati.prodotti.find(p =>
+          (riga && riga.codice && p.codice === riga.codice) ||
+          (riga && riga.nome && p.nome && String(p.nome).trim().toLowerCase() === String(riga.nome).trim().toLowerCase())
+        );
+        if (cat) {
+          const catCandidati = [
+            cat.coeff_carrello,
+            cat.coeffCarrello,
+            cat.col9,
+            cat.I
+          ];
+          rawCoeff = catCandidati.find(v => v !== null && v !== undefined && String(v).trim() !== "");
+        }
+      }
+
+      if (rawCoeff === null || rawCoeff === undefined || String(rawCoeff).trim() === "") {
+        return 1;
+      }
+      if (typeof rawCoeff === "number") {
+        return Number.isFinite(rawCoeff) && rawCoeff >= 0 ? rawCoeff : 1;
+      }
+      const num = Number(String(rawCoeff).trim().replace(",", "."));
+      return Number.isFinite(num) && num >= 0 ? num : 1;
+    }
+
+    function calcolaCarrelliStimatiGruppo(items) {
+      if (!Array.isArray(items) || !items.length) return 0;
+      const totEquivalenti = items.reduce((somma, entry) => {
+        const riga = entry && entry.r ? entry.r : entry;
+        const qta = Number(riga && riga.qtaRichiesta);
+        const q = Number.isFinite(qta) && qta > 0 ? qta : 0;
+        const coeff = leggiCoeffCarrelloRiga(riga);
+        return somma + (q * coeff);
+      }, 0);
+      return totEquivalenti / 40;
+    }
+
+    function formattaNumeroVirgola(valore) {
+      return Number(valore || 0).toFixed(1).replace(".", ",");
+    }
+
     function renderListaOrdiniMagazzino() {
       const contenitore = $("listaOrdini");
       contenitore.innerHTML = "";
@@ -2323,6 +2388,13 @@ let dati = { utenti: [], prodotti: [] };
 
         const rightWrap = document.createElement("div");
         rightWrap.className = "orderGroupRight";
+
+        const stimaCarrelli = calcolaCarrelliStimatiGruppo(gruppo.items);
+        const cartBadge = document.createElement("span");
+        cartBadge.className = "orderGroupCartBadge";
+        cartBadge.title = "Stima carrelli (40 scatole 100 pz = 1 carrello)";
+        cartBadge.textContent = "🛒 " + formattaNumeroVirgola(stimaCarrelli);
+        rightWrap.appendChild(cartBadge);
 
         const badge = document.createElement("span");
         badge.className = "orderGroupBadge";
